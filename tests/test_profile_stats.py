@@ -21,11 +21,14 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class ReusableThreadingHTTPServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
 @pytest.fixture(scope="module")
 def static_server_url():
     handler = functools.partial(QuietHandler, directory=str(REPO_ROOT))
-    socketserver.TCPServer.allow_reuse_address = True
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ReusableThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -81,7 +84,13 @@ def install_github_mock(page, users_payloads, default_status=200):
             if payload is None:
                 route.fulfill(status=default_status, content_type="application/json", body="{}")
                 return
+            if payload.get("_abort"):
+                route.abort("failed")
+                return
             status = payload.get("_status", 200)
+            if "_raw_body" in payload:
+                route.fulfill(status=status, content_type="application/json", body=payload["_raw_body"])
+                return
             body = {k: v for k, v in payload.items() if k != "_status"}
             route.fulfill(
                 status=status,
@@ -101,21 +110,32 @@ def install_github_mock(page, users_payloads, default_status=200):
 
 
 @pytest.mark.parametrize("page_name", HTML_PAGES)
-def test_static_profile_stats_are_current_when_api_unavailable(static_server_url, browser, page_name):
+@pytest.mark.parametrize(
+    "failure_mode",
+    [
+        {"rayzien": {"_status": 403}, "pheonix14": {"_status": 403}},
+        {"rayzien": {"_status": 429}, "pheonix14": {"_status": 429}},
+        {"rayzien": {"_abort": True}, "pheonix14": {"_abort": True}},
+        {"rayzien": {"_raw_body": "{not-json"}, "pheonix14": {"_raw_body": "null"}},
+    ],
+)
+def test_static_profile_stats_are_current_when_api_unavailable(static_server_url, browser, page_name, failure_mode):
     context = browser.new_context(viewport={"width": 1280, "height": 800})
-    page = context.new_page()
-    page_errors = []
-    page.on("pageerror", lambda err: page_errors.append(str(err)))
-    install_github_mock(page, {}, default_status=403)
+    try:
+        page = context.new_page()
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+        install_github_mock(page, failure_mode)
 
-    page.goto(f"{static_server_url}/{page_name}", wait_until="domcontentloaded")
-    page.wait_for_load_state("networkidle")
+        page.goto(f"{static_server_url}/{page_name}", wait_until="domcontentloaded")
+        page.wait_for_load_state("networkidle")
 
-    for user, expected in EXPECTED_STATIC_STATS.items():
-        assert read_profile_stats(page, user) == expected
+        for user, expected in EXPECTED_STATIC_STATS.items():
+            assert read_profile_stats(page, user) == expected
 
-    assert page_errors == []
-    context.close()
+        assert page_errors == []
+    finally:
+        context.close()
 
 
 @pytest.mark.parametrize("page_name", HTML_PAGES)
@@ -157,64 +177,72 @@ def test_live_profile_stats_refresh_from_github_api(static_server_url, browser, 
 @pytest.mark.parametrize("page_name", HTML_PAGES)
 def test_live_profile_stats_handles_zero_values_and_partial_api_failures(static_server_url, browser, page_name):
     context = browser.new_context(viewport={"width": 1280, "height": 800})
-    page = context.new_page()
-    page_errors = []
-    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    try:
+        page = context.new_page()
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
 
-    install_github_mock(
-        page,
-        {
-            "rayzien": {"_status": 403},
-            "pheonix14": {"followers": 0, "public_repos": 0, "following": 0},
-        },
-    )
+        install_github_mock(
+            page,
+            {
+                "rayzien": {"followers": None, "public_repos": -1, "following": "abc"},
+                "pheonix14": {"followers": 0, "public_repos": 0, "following": 0},
+            },
+        )
 
-    page.goto(f"{static_server_url}/{page_name}", wait_until="domcontentloaded")
-    page.wait_for_load_state("networkidle")
+        page.goto(f"{static_server_url}/{page_name}", wait_until="domcontentloaded")
+        page.wait_for_load_state("networkidle")
 
-    assert read_profile_stats(page, "rayzien") == EXPECTED_STATIC_STATS["rayzien"]
-    assert read_profile_stats(page, "pheonix14") == {
-        "Followers": "0",
-        "Repositories": "0",
-        "Following": "0",
-    }
-    assert page_errors == []
-    context.close()
+        assert read_profile_stats(page, "rayzien") == EXPECTED_STATIC_STATS["rayzien"]
+        assert read_profile_stats(page, "pheonix14") == {
+            "Followers": "0",
+            "Repositories": "0",
+            "Following": "0",
+        }
+        assert page_errors == []
+    finally:
+        context.close()
 
 
+@pytest.mark.parametrize("page_name", HTML_PAGES)
 @pytest.mark.parametrize("viewport", [{"width": 1280, "height": 800}, {"width": 375, "height": 812}])
-def test_profile_section_renders_cleanly_across_viewports(static_server_url, browser, viewport):
+def test_profile_section_renders_cleanly_across_viewports(static_server_url, browser, page_name, viewport):
     context = browser.new_context(viewport=viewport)
-    page = context.new_page()
-    page_errors = []
-    page.on("pageerror", lambda err: page_errors.append(str(err)))
-    install_github_mock(
-        page,
-        {
-            "rayzien": {"followers": 831, "public_repos": 39, "following": 1984},
-            "pheonix14": {"followers": 1238, "public_repos": 74, "following": 247},
-        },
-    )
+    try:
+        page = context.new_page()
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+        install_github_mock(
+            page,
+            {
+                "rayzien": {"followers": 831, "public_repos": 39, "following": 1984},
+                "pheonix14": {"followers": 1238, "public_repos": 74, "following": 247},
+            },
+        )
 
-    page.goto(f"{static_server_url}/index.html", wait_until="domcontentloaded")
-    page.wait_for_load_state("networkidle")
+        page.goto(f"{static_server_url}/{page_name}", wait_until="domcontentloaded")
+        page.wait_for_load_state("networkidle")
 
-    profiles = page.locator("#profiles")
-    profiles.scroll_into_view_if_needed()
-    layout_ok = page.evaluate(
-        """() => {
-            const section = document.getElementById('profiles');
-            if (!section) return false;
-            const vw = window.innerWidth;
-            for (const user of ['rayzien', 'pheonix14']) {
-                const anchor = section.querySelector(`a[href="https://github.com/${user}"]`);
-                if (!anchor) return false;
-                const box = anchor.getBoundingClientRect();
-                if (box.width <= 0 || box.height <= 0 || box.right > vw + 1) return false;
-            }
-            return true;
-        }"""
-    )
-    assert layout_ok
-    assert page_errors == []
-    context.close()
+        profiles = page.locator("#profiles")
+        profiles.scroll_into_view_if_needed()
+        layout_ok = page.evaluate(
+            """() => {
+                const section = document.getElementById('profiles');
+                if (!section) return false;
+                const vw = window.innerWidth;
+                if (document.documentElement.scrollWidth > vw + 1) return false;
+                for (const user of ['rayzien', 'pheonix14']) {
+                    for (const metric of ['followers', 'repos', 'following']) {
+                        const stat = document.getElementById(`stat-${user}-${metric}`);
+                        if (!stat) return false;
+                        const box = stat.getBoundingClientRect();
+                        if (box.width <= 0 || box.height <= 0 || box.left < 0 || box.right > vw + 1) return false;
+                    }
+                }
+                return true;
+            }"""
+        )
+        assert layout_ok
+        assert page_errors == []
+    finally:
+        context.close()
