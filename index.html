@@ -1804,15 +1804,16 @@
 
                 <!-- STATS -->
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
-                    <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);"><div style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #0affe4;">436</div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                        <div id="stat-rayzien-followers" style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #0affe4;">831</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase;">Followers</div>
                     </div>
                     <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
-                        <div style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #0affe4;">25</div>
+                        <div id="stat-rayzien-repos" style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #0affe4;">39</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase;">Repositories</div>
                     </div>
                     <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
-                        <div style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #0affe4;">1,048</div>
+                        <div id="stat-rayzien-following" style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #0affe4;">1,984</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase;">Following</div>
                     </div>
                 </div>
@@ -1859,15 +1860,16 @@
 
                 <!-- STATS -->
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
-                    <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);"><div style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #ff2d55;">1,509</div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                        <div id="stat-pheonix14-followers" style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #ff2d55;">1,238</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase;">Followers</div>
                     </div>
                     <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
-                        <div style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #ff2d55;">69</div>
+                        <div id="stat-pheonix14-repos" style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #ff2d55;">74</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase;">Repositories</div>
                     </div>
                     <div style="background: rgba(0,0,0,0.4); padding: 10px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
-                        <div style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #ff2d55;">2,584</div>
+                        <div id="stat-pheonix14-following" style="font-family:'Bebas Neue',sans-serif; font-size: 22px; color: #ff2d55;">247</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase;">Following</div>
                     </div>
                 </div>
@@ -2923,6 +2925,35 @@
             }
         }
         window.addEventListener('DOMContentLoaded', refreshLiveStars);
+
+        // Live GitHub profile stats refresher (followers, repositories, following)
+        async function refreshLiveProfiles() {
+            const users = ['rayzien', 'pheonix14'];
+            const formatStat = (value) => Number(value).toLocaleString('en-US');
+            await Promise.all(users.map(async (user) => {
+                try {
+                    const res = await fetch('https://api.github.com/users/' + user, {
+                        cache: 'no-cache',
+                        headers: { 'Accept': 'application/vnd.github+json' }
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (!data || typeof data !== 'object') return;
+                    const fields = [
+                        ['stat-' + user + '-followers', data.followers],
+                        ['stat-' + user + '-repos', data.public_repos],
+                        ['stat-' + user + '-following', data.following]
+                    ];
+                    for (const [elementId, value] of fields) {
+                        if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+                            const el = document.getElementById(elementId);
+                            if (el) el.textContent = formatStat(value);
+                        }
+                    }
+                } catch (e) {}
+            }));
+        }
+        window.addEventListener('DOMContentLoaded', refreshLiveProfiles);
 
         // Filter Activity Grid (Recent Contributions & Commits)
         function filterActivity(author, btn) {
