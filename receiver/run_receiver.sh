@@ -14,8 +14,14 @@ echo " (Strictly fetching via BLAST URL)"
 echo "=================================================================="
 
 # Detect Python
-if [ -f "../.venv/bin/python" ]; then
+if [ -f ".venv/bin/python" ]; then
+    PYTHON_BIN=".venv/bin/python"
+elif [ -f "../.venv/bin/python" ]; then
     PYTHON_BIN="../.venv/bin/python"
+elif [ -f "../rayzhub/.venv/bin/python" ]; then
+    PYTHON_BIN="../rayzhub/.venv/bin/python"
+elif [ -f "../BLAST/.venv/bin/python" ]; then
+    PYTHON_BIN="../BLAST/.venv/bin/python"
 elif [ -f "../../BLAST/.venv/bin/python" ]; then
     PYTHON_BIN="../../BLAST/.venv/bin/python"
 elif command -v python3 >/dev/null 2>&1; then

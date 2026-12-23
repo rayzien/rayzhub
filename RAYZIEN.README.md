@@ -118,7 +118,8 @@ Run both services locally using loopback IP:
 python main.py
 
 # 2. Standalone Live Receiver Service (Port 8001)
-python receive/main.py
+python receiver/main.py
+# Or on Windows, double-click: receiver\run_receiver.bat
 ```
 - RayzHub Web Interface: `http://127.0.0.1:8000`
 - Live Transmission Inbox: `http://127.0.0.1:8001`

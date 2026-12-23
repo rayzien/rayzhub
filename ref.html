@@ -2380,17 +2380,20 @@
 
         async function initBackgroundImages() {
             let foundImages = [];
+            const isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
 
-            // 1. Try real-time FastAPI backend endpoint if available
-            try {
-                const apiRes = await fetch('/api/backgrounds');
-                if (apiRes.ok) {
-                    const data = await apiRes.json();
-                    if (data && Array.isArray(data.images) && data.images.length > 0) {
-                        foundImages = data.images;
+            // 1. Try real-time FastAPI backend endpoint only when running locally
+            if (isLocalHost) {
+                try {
+                    const apiRes = await fetch('/api/backgrounds');
+                    if (apiRes.ok) {
+                        const data = await apiRes.json();
+                        if (data && Array.isArray(data.images) && data.images.length > 0) {
+                            foundImages = data.images;
+                        }
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
 
             // 2. Direct fetch of static manifest background/images.json (works on static hosting & GitHub Pages)
             if (foundImages.length === 0) {
@@ -2620,7 +2623,148 @@
             }, 30000);
         });
 
-        // ═══ DIRECT MESSAGING HANDLER (RayzHub -> BLAST -> Supabase) ═══
+        // ═══ DIRECT MESSAGING & BLAST GATEWAY HELPERS (RayzHub -> BLAST -> Supabase) ═══
+        const BLAST_BASE_URL = 'https://sas-the-treasure-grape-xr-prototype.onrender.com';
+        const BLAST_API_KEY = 'blast-secret-key-1';
+
+        function isLocalRuntime() {
+            const h = window.location.hostname;
+            return h === '127.0.0.1' || h === 'localhost';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        async function compressProofImage(file) {
+            if (!file || !file.type || !file.type.startsWith('image/')) return null;
+            if (file.size > 8 * 1024 * 1024) {
+                throw new Error('Proof image must be smaller than 8 MB.');
+            }
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 800;
+                        let w = img.width || 1;
+                        let h = img.height || 1;
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.max(1, Math.round(w * ratio));
+                            h = Math.max(1, Math.round(h * ratio));
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) { resolve(null); return; }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = reader.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function dispatchViaBlastGateway(payload) {
+            const idemKey = 'rh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+            const blastQueueUrl = `${BLAST_BASE_URL}/v1/queue/rest/v1/requests?blast_key=${encodeURIComponent(BLAST_API_KEY)}`;
+            const bodyStr = JSON.stringify(payload);
+
+            async function postOnce(contentType) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 20000);
+                try {
+                    return await fetch(blastQueueUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': contentType,
+                            'X-Idempotency-Key': idemKey
+                        },
+                        body: bodyStr,
+                        signal: controller.signal
+                    });
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            let res = null;
+            try {
+                res = await postOnce('application/json');
+            } catch (networkErr) {
+                res = await postOnce('text/plain');
+            }
+
+            let resJson = null;
+            try {
+                resJson = await res.json();
+            } catch (e) {}
+
+            if (!res.ok) {
+                const detailMsg = resJson && resJson.details
+                    ? (typeof resJson.details === 'string' ? resJson.details : (resJson.details.message || JSON.stringify(resJson.details)))
+                    : '';
+                const reason = detailMsg || (resJson && (resJson.message || resJson.error)) || `HTTP ${res.status}`;
+                throw new Error(`Gateway rejected transmission (${res.status}): ${reason}`);
+            }
+
+            const jobId = (resJson && (resJson.job_id || resJson.id)) || idemKey;
+            let deliveryState = 'queued';
+            let jobDetails = null;
+
+            if (resJson && resJson.job_id) {
+                const jobUrl = `${BLAST_BASE_URL}/v1/jobs/${encodeURIComponent(resJson.job_id)}?blast_key=${encodeURIComponent(BLAST_API_KEY)}`;
+                for (let attempt = 0; attempt < 4; attempt++) {
+                    try {
+                        const jRes = await fetch(jobUrl, { cache: 'no-cache' });
+                        if (jRes.ok) {
+                            const jData = await jRes.json();
+                            if (jData.status === 'completed') {
+                                const upStatus = Number(jData.response_status || 200);
+                                if (upStatus >= 200 && upStatus < 300) {
+                                    deliveryState = 'confirmed';
+                                } else {
+                                    deliveryState = 'buffered';
+                                    jobDetails = `Database returned HTTP ${upStatus}`;
+                                }
+                                break;
+                            }
+                            if (jData.status === 'dead_letter' || jData.status === 'failed') {
+                                deliveryState = 'buffered';
+                                jobDetails = jData.error_message || 'Buffered in BLAST DLQ';
+                                break;
+                            }
+                        }
+                    } catch (e) {}
+                    await new Promise(r => setTimeout(r, 600));
+                }
+            }
+
+            return { jobId, deliveryState, jobDetails };
+        }
+
+        function renderGatewayResult(statusBox, result, prefixLabel) {
+            statusBox.style.display = 'block';
+            if (result.deliveryState === 'confirmed') {
+                statusBox.style.background = 'rgba(0,255,102,0.12)';
+                statusBox.style.border = '1px solid #00ff66';
+                statusBox.style.color = '#00ff66';
+                statusBox.textContent = `[DELIVERED] ${prefixLabel} confirmed synced to database (#${result.jobId}).`;
+            } else {
+                statusBox.style.background = 'rgba(255,183,3,0.12)';
+                statusBox.style.border = '1px solid #ffb703';
+                statusBox.style.color = '#fde68a';
+                statusBox.textContent = `[QUEUED IN BLAST] ${prefixLabel} captured safely by BLAST Gateway (#${result.jobId}; awaiting database sync).`;
+            }
+        }
+
         async function sendDirectMessage() {
             const nameInput = document.getElementById('msgName');
             const emailInput = document.getElementById('msgEmail');
@@ -2653,11 +2797,9 @@
                     is_anonymous: isAnon
                 };
 
-                const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
-                let delivered = false;
-                let jobId = 'BLAST-' + Date.now().toString().slice(-4);
+                let result = null;
 
-                if (isLocal) {
+                if (isLocalRuntime()) {
                     try {
                         const res = await fetch('/api/messages', {
                             method: 'POST',
@@ -2666,71 +2808,18 @@
                         });
                         if (res.ok) {
                             const data = await res.json();
-                            delivered = true;
-                            jobId = data.id || jobId;
+                            result = { jobId: data.id || ('LOCAL-' + Date.now().toString().slice(-4)), deliveryState: 'confirmed' };
                         }
-                    } catch (e) {
-                        // fallback to remote BLAST Gateway
-                    }
+                    } catch (e) {}
                 }
 
-                if (!delivered) {
-                    const blastUrl = 'https://sas-the-treasure-grape-xr-prototype.onrender.com/v1/queue/rest/v1/requests?blast_key=blast-secret-key-1';
-                    
-                    // Attempt 1: Standard application/json fetch
-                    try {
-                        const bRes = await fetch(blastUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (bRes.ok) {
-                            const bData = await bRes.json();
-                            delivered = true;
-                            jobId = bData.job_id || bData.id || jobId;
-                        }
-                    } catch (corsErr) {}
-
-                    // Attempt 2: Resilient text/plain fallback (bypasses preflight check)
-                    if (!delivered) {
-                        try {
-                            const bRes2 = await fetch(blastUrl, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'text/plain' },
-                                body: JSON.stringify(payload)
-                            });
-                            if (bRes2.ok) {
-                                const bData2 = await bRes2.json();
-                                delivered = true;
-                                jobId = bData2.job_id || jobId;
-                            }
-                        } catch (fErr) {}
-                    }
-
-                    // Attempt 3: no-cors mode fire-and-forget submission
-                    if (!delivered) {
-                        await fetch(blastUrl, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain' },
-                            body: JSON.stringify(payload)
-                        });
-                        delivered = true;
-                    }
+                if (!result) {
+                    result = await dispatchViaBlastGateway(payload);
                 }
 
-                if (delivered) {
-                    statusBox.style.display = 'block';
-                    statusBox.style.background = 'rgba(0,255,102,0.12)';
-                    statusBox.style.border = '1px solid #00ff66';
-                    statusBox.style.color = '#00ff66';
-                    statusBox.innerHTML = `[SUCCESS] Transmission Delivered. Message securely queued to BLAST Gateway (#${jobId}).`;
-
-                    bodyInput.value = '';
-                    showToast('// BLAST GATEWAY', `Message queued & synced to Supabase pipeline.`);
-                } else {
-                    throw new Error('Failed to deliver message to BLAST pipeline.');
-                }
+                renderGatewayResult(statusBox, result, 'Transmission');
+                bodyInput.value = '';
+                showToast('// BLAST GATEWAY', `Transmission #${result.jobId} recorded.`);
             } catch (err) {
                 statusBox.style.display = 'block';
                 statusBox.style.background = 'rgba(255,45,85,0.15)';
@@ -2909,16 +2998,14 @@
                 formData.append('amount', amount);
                 if (txId) formData.append('transaction_id', txId);
                 formData.append('is_anonymous', 'false');
-                
+
                 if (photoInput && photoInput.files.length > 0) {
                     formData.append('photo', photoInput.files[0]);
                 }
 
-                const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
-                let tipDelivered = false;
-                let tipId = 'TIP-' + Date.now().toString().slice(-4);
+                let result = null;
 
-                if (isLocal) {
+                if (isLocalRuntime()) {
                     try {
                         const res = await fetch('/api/requests', {
                             method: 'POST',
@@ -2926,69 +3013,30 @@
                         });
                         if (res.ok) {
                             const data = await res.json();
-                            tipDelivered = true;
-                            tipId = data.id || tipId;
+                            result = { jobId: data.id || ('TIP-' + Date.now().toString().slice(-4)), deliveryState: 'confirmed' };
                         }
-                    } catch(e) {}
+                    } catch (e) {}
                 }
 
-                if (!tipDelivered) {
-                    const blastUrl = 'https://sas-the-treasure-grape-xr-prototype.onrender.com/v1/queue/rest/v1/requests?blast_key=blast-secret-key-1';
+                if (!result) {
+                    let compressedPhoto = null;
+                    if (photoInput && photoInput.files.length > 0) {
+                        compressedPhoto = await compressProofImage(photoInput.files[0]);
+                    }
                     const tipPayload = {
                         name: name,
                         message: note ? `[DONATION ${amount}] ${note}` : `[DONATION ${amount}] Contribution from ${name}`,
                         request_type: 'tip',
                         amount: amount,
                         transaction_id: txId || null,
+                        photo_path: compressedPhoto || null,
                         is_anonymous: false
                     };
-                    try {
-                        const bRes = await fetch(blastUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(tipPayload)
-                        });
-                        if (bRes.ok) {
-                            const bData = await bRes.json();
-                            tipDelivered = true;
-                            tipId = bData.job_id || tipId;
-                        }
-                    } catch(e) {}
-
-                    if (!tipDelivered) {
-                        try {
-                            const bRes2 = await fetch(blastUrl, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'text/plain' },
-                                body: JSON.stringify(tipPayload)
-                            });
-                            if (bRes2.ok) {
-                                tipDelivered = true;
-                            }
-                        } catch(e2) {}
-                    }
-
-                    if (!tipDelivered) {
-                        await fetch(blastUrl, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain' },
-                            body: JSON.stringify(tipPayload)
-                        });
-                        tipDelivered = true;
-                    }
+                    result = await dispatchViaBlastGateway(tipPayload);
                 }
 
-                if (tipDelivered) {
-                    statusBox.style.display = 'block';
-                    statusBox.style.background = 'rgba(0,255,102,0.12)';
-                    statusBox.style.border = '1px solid #00ff66';
-                    statusBox.style.color = '#00ff66';
-                    statusBox.innerHTML = `[CONFIRMED] Contribution logged (#${tipId}) and queued via BLAST Gateway &gt;&gt; Supabase. Thank you for supporting!`;
-                    showToast('// SPONSORSHIP RECORDED', `Thank you ${name} for ${amount}!`);
-                } else {
-                    throw new Error('Could not sync contribution to BLAST pipeline');
-                }
+                renderGatewayResult(statusBox, result, 'Contribution');
+                showToast('// SPONSORSHIP RECORDED', `Thank you ${name} for ${amount}!`);
             } catch (err) {
                 statusBox.style.display = 'block';
                 statusBox.style.background = 'rgba(255,45,85,0.15)';
@@ -3003,6 +3051,7 @@
 
         // Fetch and Render Network Short Links
         async function fetchShortLinks() {
+            if (!isLocalRuntime()) return;
             try {
                 const res = await fetch('/api/links');
                 if (!res.ok) return;
@@ -3059,20 +3108,22 @@
             try {
                 let data = null;
 
-                // 1. Try real-time FastAPI backend endpoint if available
-                try {
-                    const apiRes = await fetch('/api/youtube/channel');
-                    if (apiRes.ok) {
-                        const json = await apiRes.json();
-                        if (json && json.enabled === false) {
-                            hideYouTubeElements();
-                            return;
+                // 1. Try real-time FastAPI backend endpoint only when running locally
+                if (isLocalRuntime()) {
+                    try {
+                        const apiRes = await fetch('/api/youtube/channel');
+                        if (apiRes.ok) {
+                            const json = await apiRes.json();
+                            if (json && json.enabled === false) {
+                                hideYouTubeElements();
+                                return;
+                            }
+                            if (json && json.enabled && (json.handle || json.channel || json.url || json.name)) {
+                                data = json;
+                            }
                         }
-                        if (json && json.enabled && (json.handle || json.channel || json.url || json.name)) {
-                            data = json;
-                        }
-                    }
-                } catch (e) {}
+                    } catch (e) {}
+                }
 
                 // 2. Direct fetch of yt.json (for static GitHub Pages hosting)
                 if (!data) {

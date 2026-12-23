@@ -33,6 +33,8 @@ ENV/
 # Databases & Runtime Logs
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
 requests.db
 uploads/*
 !uploads/a671d475-a917-46c6-8137-eda5a0f1dd7d.png

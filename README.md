@@ -87,7 +87,11 @@ Access the application:
 ```bash
 python receiver/main.py
 ```
-Or via script:
+Or on Windows:
+```cmd
+receiver\run_receiver.bat
+```
+Or via shell script (Linux/macOS):
 ```bash
 cd receiver && ./run_receiver.sh
 ```

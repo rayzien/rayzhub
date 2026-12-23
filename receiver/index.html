@@ -21,8 +21,8 @@
             --c-amber: #ffb703;
             --c-blue: #3b82f6;
             --bg-dark: #07090e;
-            --bg-card: rgba(14, 18, 28, 0.75);
-            --bg-card-hover: rgba(20, 26, 42, 0.85);
+            --bg-card: rgba(14, 18, 28, 0.78);
+            --bg-card-hover: rgba(20, 26, 42, 0.88);
             --border: rgba(10, 255, 228, 0.22);
             --border-hover: rgba(255, 45, 85, 0.55);
             --text-main: #f1f5f9;
@@ -35,7 +35,7 @@
 
         body {
             background-color: var(--bg-dark);
-            background-image: 
+            background-image:
                 radial-gradient(ellipse at 12% 8%, rgba(255, 45, 85, 0.14) 0%, transparent 45%),
                 radial-gradient(ellipse at 88% 88%, rgba(10, 255, 228, 0.14) 0%, transparent 45%),
                 radial-gradient(circle at 50% 45%, rgba(121, 40, 202, 0.09) 0%, transparent 65%);
@@ -54,7 +54,6 @@
             max-width: 1240px;
         }
 
-        /* HEADER */
         header {
             display: flex;
             justify-content: space-between;
@@ -63,7 +62,7 @@
             gap: 18px;
             padding-bottom: 22px;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 22px;
+            margin-bottom: 18px;
         }
 
         .brand-section {
@@ -125,7 +124,7 @@
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             color: var(--text-main);
-            padding: 9px 16px;
+            padding: 9px 15px;
             border-radius: 6px;
             font-family: var(--font-body);
             font-size: 13px;
@@ -144,11 +143,10 @@
             background: rgba(10, 255, 228, 0.12);
             color: #fff;
             transform: translateY(-1.5px);
-            box-shadow: 0 4px 15px rgba(10, 255, 228, 0.15);
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, rgba(255, 45, 85, 0.2), rgba(10, 255, 228, 0.2));
+            background: linear-gradient(135deg, rgba(255, 45, 85, 0.22), rgba(10, 255, 228, 0.22));
             border-color: var(--c-cyan);
             color: #fff;
         }
@@ -157,16 +155,26 @@
             background: linear-gradient(135deg, var(--c-pink), var(--c-cyan));
             color: #05070a;
             font-weight: 700;
-            box-shadow: 0 0 20px rgba(10, 255, 228, 0.4);
         }
 
-        /* PIPELINE / BLAST TELEMETRY BANNER */
+        .btn-amber {
+            background: rgba(255, 183, 3, 0.12);
+            border-color: rgba(255, 183, 3, 0.5);
+            color: var(--c-amber);
+        }
+
+        .btn-amber:hover {
+            background: rgba(255, 183, 3, 0.25);
+            color: #fff;
+            border-color: var(--c-amber);
+        }
+
         .telemetry-banner {
             background: linear-gradient(90deg, rgba(255, 45, 85, 0.09), rgba(10, 255, 228, 0.09));
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
             padding: 14px 20px;
-            margin-bottom: 22px;
+            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -201,6 +209,11 @@
             border: 1px solid rgba(0, 255, 102, 0.45);
         }
 
+        .pipe-tag.warn {
+            color: var(--c-amber);
+            border: 1px solid rgba(255, 183, 3, 0.55);
+        }
+
         .pipe-arrow {
             color: var(--text-dim);
             font-size: 13px;
@@ -209,7 +222,8 @@
         .blast-telemetry {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
             font-family: var(--font-mono);
             font-size: 12px;
             color: var(--text-dim);
@@ -224,10 +238,43 @@
             font-weight: 600;
         }
 
-        /* STATS GRID */
+        .diagnostic-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+            background: rgba(0, 255, 102, 0.08);
+            border: 1px solid rgba(0, 255, 102, 0.35);
+            color: #d1fae5;
+        }
+
+        .diagnostic-banner.is-degraded {
+            background: rgba(255, 183, 3, 0.11);
+            border-color: rgba(255, 183, 3, 0.55);
+            color: #fde68a;
+        }
+
+        .diagnostic-banner.is-offline {
+            background: rgba(255, 45, 85, 0.12);
+            border-color: rgba(255, 45, 85, 0.55);
+            color: #fecdd3;
+        }
+
+        .diagnostic-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
         }
@@ -247,12 +294,11 @@
         .stat-card:hover {
             border-color: var(--c-cyan);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
         }
 
         .stat-num {
             font-family: var(--font-tech);
-            font-size: 30px;
+            font-size: 28px;
             font-weight: 900;
             color: var(--c-cyan);
             line-height: 1.1;
@@ -266,7 +312,6 @@
             font-weight: 600;
         }
 
-        /* CONTROLS / TOOLBAR */
         .toolbar {
             background: var(--bg-card);
             backdrop-filter: blur(12px);
@@ -290,7 +335,7 @@
         .search-box {
             position: relative;
             flex: 1;
-            min-width: 280px;
+            min-width: 260px;
         }
 
         .search-input {
@@ -303,12 +348,10 @@
             font-family: var(--font-body);
             font-size: 13.5px;
             outline: none;
-            transition: all 0.2s;
         }
 
         .search-input:focus {
             border-color: var(--c-cyan);
-            box-shadow: 0 0 14px rgba(10, 255, 228, 0.25);
         }
 
         .search-icon {
@@ -317,7 +360,7 @@
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-dim);
-            font-size: 15px;
+            font-size: 14px;
             pointer-events: none;
         }
 
@@ -340,10 +383,6 @@
             cursor: pointer;
         }
 
-        .select-input:focus {
-            border-color: var(--c-cyan);
-        }
-
         .filter-tags {
             display: flex;
             align-items: center;
@@ -360,16 +399,9 @@
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-        }
-
-        .filter-btn:hover {
-            border-color: var(--c-cyan);
-            color: #fff;
-            background: rgba(10, 255, 228, 0.08);
         }
 
         .filter-btn.active {
@@ -377,7 +409,6 @@
             border-color: var(--c-cyan);
             color: var(--c-cyan);
             font-weight: 700;
-            box-shadow: 0 0 12px rgba(10, 255, 228, 0.2);
         }
 
         .filter-count {
@@ -388,14 +419,12 @@
             font-family: var(--font-mono);
         }
 
-        /* AUTO REFRESH INDICATOR */
         .refresh-progress-bar {
             height: 2px;
             background: rgba(255, 255, 255, 0.08);
             width: 100%;
             border-radius: 1px;
             overflow: hidden;
-            margin-top: 4px;
         }
 
         .refresh-progress-fill {
@@ -405,7 +434,6 @@
             transition: width 0.1s linear;
         }
 
-        /* MESSAGES CONTAINER */
         .messages-container {
             display: flex;
             flex-direction: column;
@@ -420,7 +448,6 @@
             border-radius: 8px;
         }
 
-        /* CARD VIEW */
         .msg-card {
             background: var(--bg-card);
             backdrop-filter: blur(14px);
@@ -432,24 +459,12 @@
             flex-direction: column;
             gap: 14px;
             transition: all 0.25s ease;
-            position: relative;
         }
 
         .msg-card:hover {
             background: var(--bg-card-hover);
             border-color: var(--border-hover);
             border-left-color: var(--c-pink);
-            transform: translateX(3px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        }
-
-        .msg-card.is-new {
-            animation: highlightEntry 1.8s ease-out;
-        }
-
-        @keyframes highlightEntry {
-            0% { background: rgba(10, 255, 228, 0.25); transform: scale(1.015); }
-            100% { background: var(--bg-card); transform: scale(1); }
         }
 
         .msg-header {
@@ -477,7 +492,6 @@
             font-weight: 700;
             font-size: 15px;
             color: #fff;
-            box-shadow: 0 0 12px rgba(255, 45, 85, 0.35);
             flex-shrink: 0;
         }
 
@@ -494,6 +508,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .anonymous-pill {
@@ -506,19 +521,21 @@
             text-transform: uppercase;
         }
 
+        .country-pill {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            font-size: 10.5px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: var(--font-mono);
+        }
+
         .sender-email {
             font-size: 12px;
             color: var(--text-dim);
             font-family: var(--font-mono);
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .sender-email:hover {
-            color: var(--c-cyan);
-            text-decoration: underline;
         }
 
         .msg-meta {
@@ -543,15 +560,17 @@
         .tag-feedback { background: rgba(255, 183, 3, 0.14); color: var(--c-amber); border: 1px solid rgba(255, 183, 3, 0.35); }
         .tag-tip { background: rgba(0, 255, 102, 0.14); color: var(--c-green); border: 1px solid rgba(0, 255, 102, 0.35); }
 
-        .status-pill {
+        .delivery-pill {
             padding: 3px 8px;
             border-radius: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-dim);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 10.5px;
+            font-weight: 700;
+            font-family: var(--font-mono);
         }
+        .delivery-supabase { background: rgba(0, 255, 102, 0.14); color: var(--c-green); border: 1px solid rgba(0, 255, 102, 0.35); }
+        .delivery-dlq { background: rgba(255, 183, 3, 0.16); color: var(--c-amber); border: 1px solid rgba(255, 183, 3, 0.45); }
+        .delivery-blast { background: rgba(10, 255, 228, 0.12); color: var(--c-cyan); border: 1px solid rgba(10, 255, 228, 0.35); }
+        .delivery-local { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
 
         .timestamp {
             font-size: 12px;
@@ -571,7 +590,21 @@
             word-break: break-word;
         }
 
-        /* TIP / PAYMENT HIGHLIGHT BOX */
+        .dlq-note {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--c-amber);
+            background: rgba(255, 183, 3, 0.08);
+            border: 1px solid rgba(255, 183, 3, 0.25);
+            border-radius: 5px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .tip-box {
             display: flex;
             align-items: center;
@@ -604,12 +637,10 @@
             gap: 6px;
         }
 
-        /* PHOTO / ATTACHMENT BOX */
         .attachment-box {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-top: 2px;
         }
 
         .thumb-preview {
@@ -619,13 +650,6 @@
             border-radius: 6px;
             border: 1px solid var(--border);
             cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .thumb-preview:hover {
-            transform: scale(1.05);
-            border-color: var(--c-cyan);
-            box-shadow: 0 0 15px rgba(10, 255, 228, 0.3);
         }
 
         .msg-footer {
@@ -634,8 +658,8 @@
             align-items: center;
             font-size: 12px;
             color: var(--text-dim);
-            padding-top: 4px;
-            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
             flex-wrap: wrap;
             gap: 8px;
         }
@@ -649,21 +673,16 @@
             font-size: 11.5px;
         }
 
-        .btn-inspect {
+        .btn-inspect, .btn-retry-job, .btn-copy-tx {
             background: transparent;
             border: none;
-            color: var(--text-dim);
+            color: var(--c-cyan);
             font-family: var(--font-mono);
             font-size: 11.5px;
             cursor: pointer;
             text-decoration: underline;
         }
 
-        .btn-inspect:hover {
-            color: var(--c-cyan);
-        }
-
-        /* TABLE VIEW */
         table.receiver-table {
             width: 100%;
             border-collapse: collapse;
@@ -687,11 +706,6 @@
             vertical-align: middle;
         }
 
-        table.receiver-table tr:hover td {
-            background: rgba(10, 255, 228, 0.04);
-        }
-
-        /* EMPTY STATE */
         .empty-state {
             background: var(--bg-card);
             border: 1px dashed var(--border);
@@ -706,9 +720,8 @@
 
         .empty-icon {
             font-family: var(--font-tech);
-            font-size: 36px;
+            font-size: 32px;
             color: var(--c-cyan);
-            opacity: 0.8;
         }
 
         .empty-title {
@@ -720,11 +733,10 @@
         .empty-desc {
             font-size: 14px;
             color: var(--text-dim);
-            max-width: 460px;
+            max-width: 520px;
             line-height: 1.6;
         }
 
-        /* MODAL */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -747,13 +759,12 @@
             border-radius: 10px;
             width: 100%;
             max-width: 680px;
-            max-height: 85vh;
+            max-height: 88vh;
             overflow-y: auto;
             padding: 24px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
-            position: relative;
+            gap: 16px;
         }
 
         .modal-header {
@@ -766,7 +777,7 @@
 
         .modal-title {
             font-family: var(--font-tech);
-            font-size: 18px;
+            font-size: 17px;
             color: var(--c-cyan);
         }
 
@@ -776,10 +787,6 @@
             color: var(--text-dim);
             font-size: 22px;
             cursor: pointer;
-        }
-
-        .modal-close:hover {
-            color: var(--c-pink);
         }
 
         pre.code-viewer {
@@ -795,7 +802,6 @@
             max-height: 380px;
         }
 
-        /* FORM INPUTS IN MODAL */
         .form-group {
             display: flex;
             flex-direction: column;
@@ -803,7 +809,7 @@
         }
 
         .form-label {
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--text-dim);
             text-transform: uppercase;
             font-weight: 600;
@@ -816,7 +822,7 @@
             padding: 10px 14px;
             border-radius: 6px;
             font-family: var(--font-body);
-            font-size: 14px;
+            font-size: 13.5px;
             outline: none;
         }
 
@@ -824,7 +830,15 @@
             border-color: var(--c-cyan);
         }
 
-        /* FOOTER */
+        .status-box {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
         footer {
             margin-top: 45px;
             padding-top: 22px;
@@ -843,29 +857,27 @@
             color: var(--c-cyan);
             text-decoration: none;
         }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- HEADER -->
         <header>
             <div class="brand-section">
                 <div class="brand-logo">RAYZHUB</div>
                 <div class="badge-outlet">
                     <span class="pulse-dot" id="pulseDot"></span>
-                    <span>Dedicated Receiver Outlet</span>
+                    <span>Dedicated Receiver Outlet v3</span>
                 </div>
             </div>
             <div class="header-actions">
-                <a href="http://127.0.0.1:8000" target="_blank" class="btn">
-                    <span>RayzHub App (127.0.0.1:8000)</span>
+                <a href="https://rayzien.github.io/rayzhub/" target="_blank" class="btn">
+                    <span>Live Site</span>
                 </a>
-                <button class="btn btn-primary" onclick="openTestModal()">
+                <button class="btn btn-primary" onclick="openModal('testModal')">
                     <span>+ Transmit Test</span>
+                </button>
+                <button class="btn btn-amber" onclick="openModal('supabaseModal')">
+                    <span>Fix Supabase</span>
                 </button>
                 <button class="btn" onclick="exportData('json')">
                     <span>Export JSON</span>
@@ -879,24 +891,27 @@
             </div>
         </header>
 
-        <!-- PIPELINE / BLAST TELEMETRY BANNER -->
         <div class="telemetry-banner">
             <div class="pipeline-flow">
-                <span>Fetch Pipeline:</span>
+                <span>Pipeline:</span>
                 <span class="pipe-tag blast" id="blastUrlDisplay">BLAST URL: Loading...</span>
                 <span class="pipe-arrow">&gt;&gt;</span>
-                <span class="pipe-tag source">Proxy /rest/v1/requests</span>
+                <span class="pipe-tag source" id="supabaseStatusBadge">Supabase: Checking...</span>
                 <span class="pipe-arrow">&gt;&gt;</span>
-                <span class="pipe-tag">Supabase DB</span>
+                <span class="pipe-tag">Local Archive</span>
             </div>
             <div class="blast-telemetry">
-                <span id="blastStatusText">● BLAST ONLINE</span>
+                <span id="blastStatusText">● CHECKING</span>
                 <span class="latency-badge" id="latencyBadge">⚡ -- ms</span>
-                <span>Loopback: <strong>127.0.0.1:8001</strong></span>
+                <span id="creditsBadge">Credits: --</span>
             </div>
         </div>
 
-        <!-- STATS DASHBOARD -->
+        <div class="diagnostic-banner" id="diagnosticBanner">
+            <div id="diagnosticText">Probing RayzHub -&gt; BLAST Gateway -&gt; Supabase pipeline...</div>
+            <div class="diagnostic-actions" id="diagnosticActions"></div>
+        </div>
+
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-num" id="statCount">0</div>
@@ -911,8 +926,8 @@
                 <div class="stat-label">Feature Requests</div>
             </div>
             <div class="stat-card">
-                <div class="stat-num" style="color:var(--c-amber);" id="statFeedback">0</div>
-                <div class="stat-label">Feedback / Reviews</div>
+                <div class="stat-num" style="color:var(--c-amber);" id="statDlq">0</div>
+                <div class="stat-label">Buffered in BLAST DLQ</div>
             </div>
             <div class="stat-card">
                 <div class="stat-num" style="color:#a78bfa; font-size:20px; padding-top:6px;" id="statLatest">-</div>
@@ -920,24 +935,24 @@
             </div>
         </div>
 
-        <!-- TOOLBAR & CONTROLS -->
         <div class="toolbar">
             <div class="toolbar-top">
                 <div class="search-box">
                     <span class="search-icon">🔍</span>
-                    <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, message, transaction ID..." oninput="filterMessages()">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, message, transaction ID..." oninput="renderMessages()">
                 </div>
                 <div class="toolbar-actions">
-                    <select id="sortSelect" class="select-input" onchange="filterMessages()">
+                    <select id="sortSelect" class="select-input" onchange="renderMessages()">
                         <option value="newest">Sort: Newest First</option>
                         <option value="oldest">Sort: Oldest First</option>
                         <option value="highest_tip">Sort: Highest Tip</option>
                     </select>
 
                     <select id="autoRefreshSelect" class="select-input" onchange="updateRefreshInterval()">
-                        <option value="3000">Auto-refresh: 3s</option>
                         <option value="5000">Auto-refresh: 5s</option>
-                        <option value="10000">Auto-refresh: 10s</option>
+                        <option value="15000" selected>Auto-refresh: 15s</option>
+                        <option value="30000">Auto-refresh: 30s</option>
+                        <option value="60000">Auto-refresh: 60s</option>
                         <option value="0">Auto-refresh: Off</option>
                     </select>
 
@@ -945,8 +960,12 @@
                         <span>Table View</span>
                     </button>
 
-                    <button class="btn" id="soundBtn" onclick="toggleSound()" title="Toggle audio alert on incoming message">
+                    <button class="btn" id="soundBtn" onclick="toggleSound()">
                         <span>🔔 Sound: ON</span>
+                    </button>
+
+                    <button class="btn" id="notifBtn" onclick="requestDesktopAlerts()">
+                        <span>Desktop Alerts</span>
                     </button>
                 </div>
             </div>
@@ -979,15 +998,11 @@
             </div>
         </div>
 
-        <!-- MESSAGES FEED -->
-        <div class="messages-container" id="messagesList">
-            <!-- Dynamically populated -->
-        </div>
+        <div class="messages-container" id="messagesList"></div>
 
-        <!-- FOOTER -->
         <footer>
             <div>
-                RayzHub Dedicated Message Receiving Outlet // Strictly powered by <strong>BLAST Gateway</strong>
+                RayzHub Dedicated Message Receiving Outlet // Powered by <strong>BLAST Gateway + Local Archive</strong>
             </div>
             <div>
                 Created by <a href="https://github.com/rayzien" target="_blank"><strong>Rayzien</strong></a>
@@ -995,11 +1010,10 @@
         </footer>
     </div>
 
-    <!-- MODAL: INSPECT RAW PAYLOAD -->
     <div class="modal-overlay" id="inspectModal">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="modal-title">Raw Transmission Payload (BLAST Proxy)</div>
+                <div class="modal-title">Raw Transmission Payload</div>
                 <button class="modal-close" onclick="closeModal('inspectModal')">&times;</button>
             </div>
             <pre class="code-viewer" id="rawJsonViewer"></pre>
@@ -1009,14 +1023,12 @@
         </div>
     </div>
 
-    <!-- MODAL: IMAGE LIGHTBOX -->
     <div class="modal-overlay" id="imageModal" onclick="closeModal('imageModal')">
         <div class="modal-content" style="max-width:800px; text-align:center; background:transparent; border:none; box-shadow:none;">
-            <img id="lightboxImg" src="" style="max-width:100%; max-height:80vh; border-radius:8px; border:2px solid var(--c-cyan); box-shadow:0 0 30px rgba(10,255,228,0.4);">
+            <img id="lightboxImg" src="" alt="Proof attachment" style="max-width:100%; max-height:80vh; border-radius:8px; border:2px solid var(--c-cyan);">
         </div>
     </div>
 
-    <!-- MODAL: TRANSMIT TEST -->
     <div class="modal-overlay" id="testModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -1029,7 +1041,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Sender Email</label>
-                <input type="email" id="testEmail" class="form-control" placeholder="tester@rayzhub-blast.test">
+                <input type="email" id="testEmail" class="form-control" placeholder="tester@rayzhub.test">
             </div>
             <div class="form-group">
                 <label class="form-label">Category</label>
@@ -1042,7 +1054,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Amount (Optional for Tips)</label>
-                <input type="text" id="testAmount" class="form-control" placeholder="e.g. $25 or 0.05 SOL">
+                <input type="text" id="testAmount" class="form-control" placeholder="e.g. $25 or 0.5 LTC">
             </div>
             <div class="form-group">
                 <label class="form-label">Transaction ID (Optional)</label>
@@ -1052,34 +1064,80 @@
                 <label class="form-label">Message Content</label>
                 <textarea id="testMsg" class="form-control" rows="3" placeholder="Enter transmission message payload..."></textarea>
             </div>
+            <div class="status-box" id="testTxStatus"></div>
             <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button class="btn" onclick="closeModal('testModal')">Cancel</button>
-                <button class="btn btn-primary" onclick="submitTestTransmission()">Dispatch via BLAST</button>
+                <button class="btn" onclick="closeModal('testModal')">Close</button>
+                <button class="btn btn-primary" id="btnSubmitTestTx" onclick="submitTestTransmission()">Dispatch &amp; Verify</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="supabaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Configure &amp; Repair BLAST Supabase Target</div>
+                <button class="modal-close" onclick="closeModal('supabaseModal')">&times;</button>
+            </div>
+            <p style="font-size:13px; color:var(--text-dim); line-height:1.5;">
+                If Supabase shows DNS failure or missing table (<code>PGRST205</code>), run <code>master_supabase.sql</code> in your Supabase SQL Editor, then paste your live Supabase Project URL and Anon/Publishable Key below to probe and hot-sync BLAST.
+            </p>
+            <div class="form-group">
+                <label class="form-label">Supabase Project URL</label>
+                <input type="url" id="supaUrlInput" class="form-control" placeholder="https://your-project-id.supabase.co">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Supabase Anon / Publishable Key</label>
+                <input type="text" id="supaAnonInput" class="form-control" placeholder="sb_publishable_... or eyJ...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Supabase Service Role Key (Optional)</label>
+                <input type="password" id="supaServiceInput" class="form-control" placeholder="Optional service_role JWT">
+            </div>
+            <div class="status-box" id="supaSaveStatus"></div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn" onclick="closeModal('supabaseModal')">Cancel</button>
+                <button class="btn btn-primary" id="btnSaveSupa" onclick="saveSupabaseSettings()">Test &amp; Apply to BLAST</button>
             </div>
         </div>
     </div>
 
     <script>
         let allMessages = [];
+        let renderedItems = [];
         let currentFilter = 'all';
         let previousCount = 0;
         let viewMode = 'card';
         let soundEnabled = true;
         let pollTimer = null;
-        let pollInterval = 3000;
+        let pollInterval = 15000;
         let countdownTimer = null;
         let lastRawJson = '';
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function sanitizeMediaUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            if (trimmed.startsWith('/uploads/')) return trimmed;
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed)) return trimmed;
+            return '';
+        }
 
         function formatTimeAgo(isoString) {
             if (!isoString) return 'Just now';
             const date = new Date(isoString);
             if (isNaN(date.getTime())) return isoString;
-            const diff = Math.floor((new Date() - date) / 1000);
+            const diff = Math.floor((Date.now() - date.getTime()) / 1000);
             if (diff < 5) return 'Just now';
             if (diff < 60) return `${diff}s ago`;
             if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
             if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
 
         function getTagClass(type) {
@@ -1090,62 +1148,141 @@
             return 'tag-message';
         }
 
+        function getDeliveryBadge(state) {
+            if (state === 'supabase') return { cls: 'delivery-supabase', label: '[SYNCED -> SUPABASE]' };
+            if (state === 'blast_completed') return { cls: 'delivery-blast', label: '[BLAST COMPLETED]' };
+            if (state === 'dlq_buffered') return { cls: 'delivery-dlq', label: '[BUFFERED IN BLAST DLQ]' };
+            return { cls: 'delivery-local', label: '[LOCAL ARCHIVE]' };
+        }
+
         async function fetchMessages(manual = false) {
             const refreshBtn = document.getElementById('refreshBtn');
             if (manual && refreshBtn) refreshBtn.textContent = 'Fetching...';
 
             try {
-                const res = await fetch('/api/received');
+                const suffix = manual ? '?force=1' : '';
+                const res = await fetch('/api/received' + suffix);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const json = await res.json();
-                
+
                 const items = json.items || [];
+                const diag = json.diagnostics || {};
                 const latency = json.latency_ms || 0;
                 const blastUrl = json.blast_url || 'BLAST Gateway';
 
-                document.getElementById('blastUrlDisplay').textContent = `BLAST URL: ${blastUrl}`;
+                document.getElementById('blastUrlDisplay').textContent = `BLAST: ${blastUrl}`;
                 document.getElementById('latencyBadge').textContent = `⚡ ${latency} ms RTT`;
-                document.getElementById('blastStatusText').textContent = '● BLAST ONLINE';
-                document.getElementById('pulseDot').style.background = 'var(--c-green)';
+
+                const supaBadge = document.getElementById('supabaseStatusBadge');
+                if (diag.supabase_healthy) {
+                    supaBadge.textContent = 'Supabase: ONLINE';
+                    supaBadge.className = 'pipe-tag source';
+                } else {
+                    supaBadge.textContent = 'Supabase: OFFLINE / DEGRADED';
+                    supaBadge.className = 'pipe-tag warn';
+                }
+
+                if (diag.blast_online) {
+                    document.getElementById('blastStatusText').textContent = diag.supabase_healthy ? '● ALL ONLINE' : '● BLAST ONLINE (RECOVERY MODE)';
+                    document.getElementById('pulseDot').style.background = diag.supabase_healthy ? 'var(--c-green)' : 'var(--c-amber)';
+                } else {
+                    document.getElementById('blastStatusText').textContent = '⚠ ARCHIVE MODE';
+                    document.getElementById('pulseDot').style.background = 'var(--c-pink)';
+                }
+
+                const credits = diag.credits || {};
+                if (credits.enabled) {
+                    const sb = credits.site_balance != null ? credits.site_balance : '--';
+                    document.getElementById('creditsBadge').textContent = `Site Credits: ${sb}`;
+                } else {
+                    document.getElementById('creditsBadge').textContent = 'Credits: Unlimited';
+                }
+
+                renderDiagnostics(diag);
 
                 if (items.length > previousCount && previousCount > 0) {
                     if (soundEnabled) playChime();
+                    notifyDesktop(items[0]);
                 }
                 previousCount = items.length;
                 allMessages = items;
 
-                updateStats(items);
+                updateStats(items, diag);
                 renderMessages();
             } catch (err) {
                 console.warn('Fetch via BLAST error:', err);
-                document.getElementById('blastStatusText').textContent = '⚠ BLAST RETRYING';
+                document.getElementById('blastStatusText').textContent = '⚠ RECEIVER ERROR';
                 document.getElementById('pulseDot').style.background = 'var(--c-pink)';
+                renderDiagnostics({
+                    blast_online: false,
+                    diagnosis_summary: 'Could not reach local receiver endpoint: ' + err.message,
+                });
             } finally {
                 if (manual && refreshBtn) refreshBtn.textContent = 'Refresh';
                 resetProgressBar();
             }
         }
 
-        function updateStats(items) {
+        function renderDiagnostics(diag) {
+            const banner = document.getElementById('diagnosticBanner');
+            const textEl = document.getElementById('diagnosticText');
+            const actionsEl = document.getElementById('diagnosticActions');
+            textEl.textContent = diag.diagnosis_summary || 'Checking pipeline health...';
+            actionsEl.innerHTML = '';
+
+            if (!diag.blast_online) {
+                banner.className = 'diagnostic-banner is-offline';
+            } else if (!diag.supabase_healthy) {
+                banner.className = 'diagnostic-banner is-degraded';
+            } else {
+                banner.className = 'diagnostic-banner';
+            }
+
+            if (diag.blast_online && !diag.supabase_healthy) {
+                const fixBtn = document.createElement('button');
+                fixBtn.className = 'btn btn-amber';
+                fixBtn.textContent = 'Configure Supabase';
+                fixBtn.onclick = () => openModal('supabaseModal');
+                actionsEl.appendChild(fixBtn);
+            }
+            if (diag.dlq_count > 0 && diag.supabase_healthy) {
+                const replayBtn = document.createElement('button');
+                replayBtn.className = 'btn btn-primary';
+                replayBtn.textContent = `Replay ${diag.dlq_count} DLQ -> Supabase`;
+                replayBtn.onclick = () => retryDlq(null, true);
+                actionsEl.appendChild(replayBtn);
+            }
+            const credits = diag.credits || {};
+            if (credits.enabled && credits.site_balance != null && credits.site_balance < 200) {
+                const refillBtn = document.createElement('button');
+                refillBtn.className = 'btn';
+                refillBtn.textContent = 'Refill Site Credits (+1000)';
+                refillBtn.onclick = refillCredits;
+                actionsEl.appendChild(refillBtn);
+            }
+        }
+
+        function updateStats(items, diag) {
             document.getElementById('statCount').textContent = items.length;
             document.getElementById('countAll').textContent = items.length;
 
-            let tips = 0, reqs = 0, feeds = 0, msgs = 0;
+            let tips = 0, reqs = 0, feeds = 0, msgs = 0, dlq = 0;
             items.forEach(m => {
                 const t = (m.request_type || 'message').toLowerCase();
                 if (t.includes('tip') || m.amount) tips++;
                 else if (t.includes('request')) reqs++;
                 else if (t.includes('feedback')) feeds++;
                 else msgs++;
+                if (m.delivery_state === 'dlq_buffered') dlq++;
             });
 
             document.getElementById('statTips').textContent = tips;
             document.getElementById('countTip').textContent = tips;
             document.getElementById('statRequests').textContent = reqs;
             document.getElementById('countReq').textContent = reqs;
-            document.getElementById('statFeedback').textContent = feeds;
             document.getElementById('countFeed').textContent = feeds;
             document.getElementById('countMsg').textContent = msgs;
+            document.getElementById('statDlq').textContent = diag.dlq_count != null ? diag.dlq_count : dlq;
 
             if (items.length > 0 && items[0].created_at) {
                 document.getElementById('statLatest').textContent = formatTimeAgo(items[0].created_at);
@@ -1158,10 +1295,6 @@
             currentFilter = type;
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            renderMessages();
-        }
-
-        function filterMessages() {
             renderMessages();
         }
 
@@ -1183,10 +1316,10 @@
                 else if (currentFilter === 'tip') matchesFilter = type.includes('tip') || !!m.amount;
                 else matchesFilter = type.includes(currentFilter);
 
-                const matchesSearch = !search || 
-                    name.includes(search) || 
-                    msg.includes(search) || 
-                    email.includes(search) || 
+                const matchesSearch = !search ||
+                    name.includes(search) ||
+                    msg.includes(search) ||
+                    email.includes(search) ||
                     tx.includes(search) ||
                     amt.includes(search);
 
@@ -1195,31 +1328,27 @@
 
             filtered.sort((a, b) => {
                 if (sortMode === 'oldest') {
-                    const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
-                    const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
-                    if (timeA !== timeB) return timeA - timeB;
-                    return (a.id || 0) - (b.id || 0);
+                    return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
                 } else if (sortMode === 'highest_tip') {
                     const numA = parseFloat((a.amount || '').replace(/[^0-9.]/g, '')) || 0;
                     const numB = parseFloat((b.amount || '').replace(/[^0-9.]/g, '')) || 0;
                     return numB - numA;
                 }
-                const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
-                const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
-                if (timeB !== timeA) return timeB - timeA;
-                return (b.id || 0) - (a.id || 0);
+                return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
             });
+
+            renderedItems = filtered;
 
             if (filtered.length === 0) {
                 container.className = 'messages-container';
                 container.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-icon">[NO TRANSMISSIONS]</div>
-                        <div class="empty-title">Inbox Zero in Current Filter</div>
+                        <div class="empty-title">No Matching Transmissions</div>
                         <div class="empty-desc">
-                            All incoming transmissions from RayzHub (http://127.0.0.1:8000) are securely routed through the BLAST Gateway pipeline and loaded dynamically here.
+                            Incoming messages from RayzHub are aggregated across Supabase, BLAST Queue / DLQ, and the local SQLite archive.
                         </div>
-                        <button class="btn btn-primary" onclick="openTestModal()">Transmit a Test Message</button>
+                        <button class="btn btn-primary" onclick="openModal('testModal')">Transmit a Test Message</button>
                     </div>
                 `;
                 return;
@@ -1234,108 +1363,160 @@
                                 <th>ID</th>
                                 <th>Sender</th>
                                 <th>Type</th>
+                                <th>Delivery</th>
                                 <th>Message</th>
-                                <th>Tip / Amount</th>
+                                <th>Tip</th>
                                 <th>Proof</th>
-                                <th>Timestamp</th>
+                                <th>Time</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${filtered.map(m => {
-                                const initial = (m.name || 'A').charAt(0).toUpperCase();
+                            ${filtered.map((m, idx) => {
                                 const isAnonymous = m.is_anonymous || m.name === 'Anonymous';
                                 const senderDisplay = isAnonymous ? 'Anonymous' : (m.name || 'Guest');
                                 const tagClass = getTagClass(m.request_type);
-                                const timeAgo = formatTimeAgo(m.created_at);
+                                const badge = getDeliveryBadge(m.delivery_state);
+                                const safePhoto = sanitizeMediaUrl(m.photo_path);
                                 return `
                                     <tr>
-                                        <td><code style="color:var(--c-cyan);">#${m.id}</code></td>
+                                        <td><code style="color:var(--c-cyan);">#${escapeHtml(String(m.id))}</code></td>
                                         <td>
                                             <div style="font-weight:700;">${escapeHtml(senderDisplay)}</div>
                                             <div style="font-size:11px; color:var(--text-dim);">${escapeHtml(m.email || '')}</div>
                                         </td>
                                         <td><span class="tag-pill ${tagClass}">${escapeHtml(m.request_type || 'msg')}</span></td>
-                                        <td style="max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.message || '')}</td>
+                                        <td><span class="delivery-pill ${badge.cls}">${escapeHtml(badge.label)}</span></td>
+                                        <td style="max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.message || '')}</td>
                                         <td>${m.amount ? `<strong style="color:var(--c-green);">${escapeHtml(m.amount)}</strong>` : '-'}</td>
-                                        <td>${m.photo_path ? `<a href="${m.photo_path}" target="_blank" style="color:var(--c-cyan);">View</a>` : '-'}</td>
-                                        <td><span class="timestamp">${timeAgo}</span></td>
-                                        <td><button class="btn-inspect" onclick="inspectItem(${m.id})">Inspect</button></td>
+                                        <td>${safePhoto ? `<a href="${escapeHtml(safePhoto)}" target="_blank" rel="noopener noreferrer" style="color:var(--c-cyan);">View</a>` : '-'}</td>
+                                        <td><span class="timestamp">${escapeHtml(formatTimeAgo(m.created_at))}</span></td>
+                                        <td><button class="btn-inspect" data-idx="${idx}">Inspect</button></td>
                                     </tr>
                                 `;
                             }).join('')}
                         </tbody>
                     </table>
                 `;
-            } else {
-                container.className = 'messages-container';
-                container.innerHTML = filtered.map((m, index) => {
-                    const initial = (m.name || 'A').charAt(0).toUpperCase();
-                    const isAnonymous = m.is_anonymous || m.name === 'Anonymous';
-                    const senderDisplay = isAnonymous ? 'Anonymous Tester' : (m.name || 'Guest User');
-                    const tagClass = getTagClass(m.request_type);
-                    const timeAgo = formatTimeAgo(m.created_at);
+                return;
+            }
 
-                    return `
-                        <div class="msg-card ${index === 0 ? 'is-new' : ''}">
-                            <div class="msg-header">
-                                <div class="sender-info">
-                                    <div class="avatar">${initial}</div>
-                                    <div class="sender-details">
-                                        <div class="sender-name">
-                                            <span>${escapeHtml(senderDisplay)}</span>
-                                            ${isAnonymous ? '<span class="anonymous-pill">Anonymous</span>' : ''}
-                                        </div>
-                                        ${m.email ? `<a href="mailto:${escapeHtml(m.email)}" class="sender-email">✉ ${escapeHtml(m.email)}</a>` : ''}
+            container.className = 'messages-container';
+            container.innerHTML = filtered.map((m, idx) => {
+                const initial = (m.name || 'A').charAt(0).toUpperCase();
+                const isAnonymous = m.is_anonymous || m.name === 'Anonymous';
+                const senderDisplay = isAnonymous ? 'Anonymous' : (m.name || 'Guest User');
+                const tagClass = getTagClass(m.request_type);
+                const badge = getDeliveryBadge(m.delivery_state);
+                const timeAgo = formatTimeAgo(m.created_at);
+                const safePhoto = sanitizeMediaUrl(m.photo_path);
+
+                return `
+                    <div class="msg-card ${idx === 0 ? 'is-new' : ''}">
+                        <div class="msg-header">
+                            <div class="sender-info">
+                                <div class="avatar">${escapeHtml(initial)}</div>
+                                <div class="sender-details">
+                                    <div class="sender-name">
+                                        <span>${escapeHtml(senderDisplay)}</span>
+                                        ${isAnonymous ? '<span class="anonymous-pill">Anonymous</span>' : ''}
+                                        ${m.client_country ? `<span class="country-pill">${escapeHtml(m.client_country)}</span>` : ''}
                                     </div>
-                                </div>
-                                <div class="msg-meta">
-                                    <span class="tag-pill ${tagClass}">// ${escapeHtml(m.request_type || 'message')}</span>
-                                    <span class="status-pill">${escapeHtml(m.status || 'delivered')}</span>
-                                    <span class="timestamp" title="${m.created_at || ''}">${timeAgo}</span>
+                                    ${m.email ? `<a href="mailto:${escapeHtml(m.email)}" class="sender-email">✉ ${escapeHtml(m.email)}</a>` : ''}
                                 </div>
                             </div>
-
-                            <div class="msg-body">${escapeHtml(m.message || '')}</div>
-
-                            ${(m.amount || m.transaction_id) ? `
-                                <div class="tip-box">
-                                    <div style="display:flex; align-items:center; gap:8px;">
-                                        <span>💰 Verified Tip Amount:</span>
-                                        <span class="tip-amount">${escapeHtml(m.amount || 'Unspecified')}</span>
-                                    </div>
-                                    ${m.transaction_id ? `
-                                        <div class="tx-id">
-                                            <span>TXID:</span>
-                                            <span>${escapeHtml(m.transaction_id)}</span>
-                                            <button style="background:none; border:none; color:var(--c-cyan); cursor:pointer;" onclick="copyText('${m.transaction_id}')">📋</button>
-                                        </div>
-                                    ` : ''}
-                                </div>
-                            ` : ''}
-
-                            ${m.photo_path ? `
-                                <div class="attachment-box">
-                                    <span style="font-size:12px; color:var(--text-dim);">Proof Attachment:</span>
-                                    <img src="${m.photo_path}" class="thumb-preview" alt="Proof" onclick="openLightbox('${m.photo_path}')">
-                                </div>
-                            ` : ''}
-
-                            <div class="msg-footer">
-                                <div class="blast-stamp">
-                                    <span>[FETCHED VIA BLAST PROXY]</span>
-                                    <span>&gt;&gt; Supabase Synced</span>
-                                </div>
-                                <div style="display:flex; align-items:center; gap:12px;">
-                                    <span>Transmission #${m.id}</span>
-                                    <button class="btn-inspect" onclick="inspectItem(${m.id})">Inspect Payload</button>
-                                </div>
+                            <div class="msg-meta">
+                                <span class="tag-pill ${tagClass}">// ${escapeHtml(m.request_type || 'message')}</span>
+                                <span class="delivery-pill ${badge.cls}">${escapeHtml(badge.label)}</span>
+                                <span class="timestamp" title="${escapeHtml(m.created_at || '')}">${escapeHtml(timeAgo)}</span>
                             </div>
                         </div>
-                    `;
-                }).join('');
-            }
+
+                        <div class="msg-body">${escapeHtml(m.message || '')}</div>
+
+                        ${m.delivery_state === 'dlq_buffered' ? `
+                            <div class="dlq-note">
+                                <span>Waiting in BLAST DLQ: ${escapeHtml(m.error_reason || 'Supabase offline')}</span>
+                                ${m.job_id ? `<button class="btn-retry-job" data-job-id="${escapeHtml(m.job_id)}">Retry to Supabase</button>` : ''}
+                            </div>
+                        ` : ''}
+
+                        ${(m.amount || m.transaction_id) ? `
+                            <div class="tip-box">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span>💰 Tip Amount:</span>
+                                    <span class="tip-amount">${escapeHtml(m.amount || 'Unspecified')}</span>
+                                </div>
+                                ${m.transaction_id ? `
+                                    <div class="tx-id">
+                                        <span>TXID:</span>
+                                        <span>${escapeHtml(m.transaction_id)}</span>
+                                        <button class="btn-copy-tx" data-idx="${idx}">Copy</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+
+                        ${safePhoto ? `
+                            <div class="attachment-box">
+                                <span style="font-size:12px; color:var(--text-dim);">Proof Attachment:</span>
+                                <img src="${escapeHtml(safePhoto)}" class="thumb-preview" data-idx="${idx}" alt="Proof attachment">
+                            </div>
+                        ` : ''}
+
+                        <div class="msg-footer">
+                            <div class="blast-stamp">
+                                <span>[${escapeHtml((m.source_origin || 'archive').toUpperCase())}]</span>
+                                ${m.job_id ? `<span>Job: ${escapeHtml(m.job_id)}</span>` : ''}
+                            </div>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <span>ID #${escapeHtml(String(m.id))}</span>
+                                <button class="btn-inspect" data-idx="${idx}">Inspect Payload</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
+
+        document.getElementById('messagesList').addEventListener('click', (e) => {
+            const inspectBtn = e.target.closest('.btn-inspect');
+            if (inspectBtn) {
+                const idx = parseInt(inspectBtn.getAttribute('data-idx'), 10);
+                const item = renderedItems[idx];
+                if (item) {
+                    lastRawJson = JSON.stringify(item, null, 2);
+                    document.getElementById('rawJsonViewer').textContent = lastRawJson;
+                    openModal('inspectModal');
+                }
+                return;
+            }
+            const thumb = e.target.closest('.thumb-preview');
+            if (thumb) {
+                const idx = parseInt(thumb.getAttribute('data-idx'), 10);
+                const item = renderedItems[idx];
+                const safePhoto = item ? sanitizeMediaUrl(item.photo_path) : '';
+                if (safePhoto) {
+                    document.getElementById('lightboxImg').src = safePhoto;
+                    openModal('imageModal');
+                }
+                return;
+            }
+            const copyBtn = e.target.closest('.btn-copy-tx');
+            if (copyBtn) {
+                const idx = parseInt(copyBtn.getAttribute('data-idx'), 10);
+                const item = renderedItems[idx];
+                if (item && navigator.clipboard) {
+                    navigator.clipboard.writeText(item.transaction_id || '').catch(() => {});
+                }
+                return;
+            }
+            const retryBtn = e.target.closest('.btn-retry-job');
+            if (retryBtn) {
+                const jobId = retryBtn.getAttribute('data-job-id');
+                if (jobId) retryDlq(jobId, false);
+            }
+        });
 
         function toggleViewMode() {
             viewMode = (viewMode === 'card') ? 'table' : 'card';
@@ -1348,95 +1529,185 @@
             document.getElementById('soundBtn').textContent = soundEnabled ? '🔔 Sound: ON' : '🔕 Sound: OFF';
         }
 
-        function inspectItem(id) {
-            const item = allMessages.find(m => m.id === id);
-            if (!item) return;
-            lastRawJson = JSON.stringify(item, null, 2);
-            document.getElementById('rawJsonViewer').textContent = lastRawJson;
-            document.getElementById('inspectModal').style.display = 'flex';
+        async function requestDesktopAlerts() {
+            if (!('Notification' in window)) return;
+            const perm = await Notification.requestPermission();
+            document.getElementById('notifBtn').textContent = perm === 'granted' ? 'Desktop Alerts: ON' : 'Desktop Alerts';
         }
 
-        function copyRawJson() {
-            copyText(lastRawJson);
-            alert('Payload copied to clipboard!');
+        function notifyDesktop(item) {
+            if (!item || !('Notification' in window) || Notification.permission !== 'granted') return;
+            try {
+                new Notification(`RayzHub: ${item.name || 'New Message'}`, {
+                    body: (item.message || '').slice(0, 120),
+                });
+            } catch (e) {}
         }
 
-        function openLightbox(url) {
-            document.getElementById('lightboxImg').src = url;
-            document.getElementById('imageModal').style.display = 'flex';
-        }
-
-        function openTestModal() {
-            document.getElementById('testModal').style.display = 'flex';
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
         }
 
         function closeModal(id) {
             document.getElementById(id).style.display = 'none';
         }
 
-        async function submitTestTransmission() {
-            const name = document.getElementById('testName').value.trim() || 'Tester Pro';
-            const email = document.getElementById('testEmail').value.trim() || 'tester@rayzhub.internal';
-            const reqType = document.getElementById('testType').value;
-            const amount = document.getElementById('testAmount').value.trim() || null;
-            const txId = document.getElementById('testTxId').value.trim() || null;
-            const msg = document.getElementById('testMsg').value.trim() || 'Verified BLAST Pipeline Transmission Test!';
+        function copyRawJson() {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(lastRawJson).catch(() => {});
+            }
+        }
 
+        async function submitTestTransmission() {
+            const btn = document.getElementById('btnSubmitTestTx');
+            const box = document.getElementById('testTxStatus');
             const payload = {
-                name: name,
-                email: email,
-                message: msg,
-                request_type: reqType,
-                amount: amount,
-                transaction_id: txId,
+                name: document.getElementById('testName').value.trim() || 'Tester Pro',
+                email: document.getElementById('testEmail').value.trim() || 'tester@rayzhub.internal',
+                message: document.getElementById('testMsg').value.trim() || 'Verified BLAST Pipeline Transmission Test!',
+                request_type: document.getElementById('testType').value,
+                amount: document.getElementById('testAmount').value.trim() || null,
+                transaction_id: document.getElementById('testTxId').value.trim() || null,
                 is_anonymous: false,
-                status: 'delivered'
             };
+
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+            box.style.display = 'block';
+            box.style.background = 'rgba(10, 255, 228, 0.1)';
+            box.style.border = '1px solid rgba(10, 255, 228, 0.4)';
+            box.style.color = '#a5f3fc';
+            box.textContent = 'Dispatching and verifying BLAST job status...';
 
             try {
                 const res = await fetch('/api/transmit', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(payload)
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
                 });
-                if (res.ok) {
-                    closeModal('testModal');
-                    setTimeout(() => fetchMessages(true), 600);
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const okSupa = data.job_status === 'completed' && (!data.response_status || (data.response_status >= 200 && data.response_status < 300));
+                    box.style.background = okSupa ? 'rgba(0, 255, 102, 0.12)' : 'rgba(255, 183, 3, 0.14)';
+                    box.style.border = okSupa ? '1px solid #00ff66' : '1px solid #ffb703';
+                    box.style.color = okSupa ? '#00ff66' : '#fde68a';
+                    box.textContent = okSupa
+                        ? `Confirmed delivered to Supabase (job ${data.job_id}).`
+                        : `Captured in BLAST (${data.job_status}, job ${data.job_id}). Reason: ${data.error_message || 'Supabase unavailable'}`;
+                    fetchMessages(false);
                 } else {
-                    alert('Submission failed via BLAST');
+                    box.style.background = 'rgba(255, 45, 85, 0.15)';
+                    box.style.border = '1px solid #ff2d55';
+                    box.style.color = '#fecdd3';
+                    box.textContent = `Error: ${data.error || 'Transmit failed'}`;
                 }
-            } catch(e) {
-                alert('Transmission error: ' + e);
+            } catch (e) {
+                box.style.background = 'rgba(255, 45, 85, 0.15)';
+                box.style.border = '1px solid #ff2d55';
+                box.style.color = '#fecdd3';
+                box.textContent = 'Error: ' + e.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Dispatch & Verify';
+            }
+        }
+
+        async function retryDlq(jobId, retryAll) {
+            try {
+                const res = await fetch('/api/dlq/retry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(retryAll ? { retry_all: true } : { job_id: jobId }),
+                });
+                const data = await res.json();
+                alert(data.success ? `Requeued ${data.retried.length} job(s) to BLAST.` : `Retry failed: ${data.error || 'Unknown error'}`);
+                setTimeout(() => fetchMessages(true), 1200);
+            } catch (e) {
+                alert('Retry error: ' + e.message);
+            }
+        }
+
+        async function refillCredits() {
+            try {
+                const res = await fetch('/api/credits/refill', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: 1000 }),
+                });
+                const data = await res.json();
+                if (data.new_balance != null) {
+                    alert(`Credits refilled! New balance: ${data.new_balance}`);
+                    fetchMessages(false);
+                } else {
+                    alert('Refill failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Refill error: ' + e.message);
+            }
+        }
+
+        async function saveSupabaseSettings() {
+            const btn = document.getElementById('btnSaveSupa');
+            const box = document.getElementById('supaSaveStatus');
+            const payload = {
+                supabase_url: document.getElementById('supaUrlInput').value.trim(),
+                supabase_anon_key: document.getElementById('supaAnonInput').value.trim(),
+                supabase_service_role_key: document.getElementById('supaServiceInput').value.trim(),
+            };
+            btn.disabled = true;
+            btn.textContent = 'Testing...';
+            box.style.display = 'block';
+            box.style.background = 'rgba(10, 255, 228, 0.1)';
+            box.style.border = '1px solid rgba(10, 255, 228, 0.4)';
+            box.style.color = '#a5f3fc';
+            box.textContent = 'Probing Supabase DNS, Auth health, and requests table...';
+
+            try {
+                const res = await fetch('/api/blast/supabase', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    box.style.background = 'rgba(0, 255, 102, 0.12)';
+                    box.style.border = '1px solid #00ff66';
+                    box.style.color = '#00ff66';
+                    box.textContent = 'Supabase verified and BLAST Gateway updated! Refreshing messages...';
+                    fetchMessages(true);
+                } else {
+                    box.style.background = 'rgba(255, 45, 85, 0.15)';
+                    box.style.border = '1px solid #ff2d55';
+                    box.style.color = '#fecdd3';
+                    box.textContent = `Check failed: ${data.error || 'Invalid configuration'}`;
+                }
+            } catch (e) {
+                box.style.background = 'rgba(255, 45, 85, 0.15)';
+                box.style.border = '1px solid #ff2d55';
+                box.style.color = '#fecdd3';
+                box.textContent = 'Error: ' + e.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test & Apply to BLAST';
             }
         }
 
         function exportData(format) {
             if (format === 'json') {
-                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allMessages, null, 2));
+                const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(allMessages, null, 2));
                 const dl = document.createElement('a');
-                dl.setAttribute("href", dataStr);
-                dl.setAttribute("download", `rayzhub_blast_transmissions_${Date.now()}.json`);
+                dl.setAttribute('href', dataStr);
+                dl.setAttribute('download', `rayzhub_transmissions_${Date.now()}.json`);
                 dl.click();
-            } else if (format === 'csv') {
-                if (allMessages.length === 0) return;
-                const headers = ["id", "name", "email", "request_type", "amount", "transaction_id", "status", "created_at", "message"];
+            } else if (format === 'csv' && allMessages.length > 0) {
+                const headers = ['id', 'job_id', 'delivery_state', 'name', 'email', 'request_type', 'amount', 'transaction_id', 'status', 'created_at', 'message'];
                 const rows = allMessages.map(m => headers.map(h => `"${String(m[h] || '').replace(/"/g, '""')}"`).join(','));
-                const csvContent = "data:text/csv;charset=utf-8," + encodeURIComponent([headers.join(','), ...rows].join('\n'));
+                const csvContent = 'data:text/csv;charset=utf-8,' + encodeURIComponent([headers.join(','), ...rows].join('\n'));
                 const dl = document.createElement('a');
-                dl.setAttribute("href", csvContent);
-                dl.setAttribute("download", `rayzhub_blast_transmissions_${Date.now()}.csv`);
+                dl.setAttribute('href', csvContent);
+                dl.setAttribute('download', `rayzhub_transmissions_${Date.now()}.csv`);
                 dl.click();
             }
-        }
-
-        function copyText(str) {
-            navigator.clipboard.writeText(str || '');
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
         }
 
         function playChime() {
@@ -1453,16 +1724,15 @@
                 gain.connect(ctx.destination);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.35);
-            } catch(e) {}
+            } catch (e) {}
         }
 
         function updateRefreshInterval() {
             pollInterval = parseInt(document.getElementById('autoRefreshSelect').value, 10);
             if (pollTimer) clearInterval(pollTimer);
             if (countdownTimer) clearInterval(countdownTimer);
-
             if (pollInterval > 0) {
-                pollTimer = setInterval(() => fetchMessages(), pollInterval);
+                pollTimer = setInterval(() => fetchMessages(false), pollInterval);
                 startProgressBar();
             } else {
                 document.getElementById('refreshProgressFill').style.width = '0%';
@@ -1477,19 +1747,15 @@
                 const elapsed = Date.now() - startTime;
                 const pct = Math.max(0, 100 - (elapsed / pollInterval * 100));
                 document.getElementById('refreshProgressFill').style.width = `${pct}%`;
-                if (elapsed >= pollInterval) {
-                    startTime = Date.now();
-                }
-            }, 50);
+                if (elapsed >= pollInterval) startTime = Date.now();
+            }, 100);
         }
 
         function resetProgressBar() {
-            if (pollInterval > 0) {
-                startProgressBar();
-            }
+            if (pollInterval > 0) startProgressBar();
         }
 
-        fetchMessages();
+        fetchMessages(false);
         updateRefreshInterval();
     </script>
 </body>
